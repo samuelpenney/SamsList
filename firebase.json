@@ -1,9 +1,6 @@
 {
   "hosting": {
     "public": "public",
-    "predeploy": [
-      "\"$PROJECT_DIR/.venv/bin/python\" \"$PROJECT_DIR/manage.py\" collectstatic --noinput --clear"
-    ],
     "ignore": [
       "firebase.json",
       "**/.*",

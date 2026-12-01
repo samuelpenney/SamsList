@@ -30,7 +30,7 @@ SECRET_KEY = os.environ.get(
 # DEBUG stays on locally; main.py (the Firebase function) sets DJANGO_DEBUG=False.
 DEBUG = os.environ.get("DJANGO_DEBUG", "True") == "True"
 
-FIREBASE_HOSTS = ["samslist-5bd85.web.app", "samslist-5bd85.firebaseapp.com"]
+FIREBASE_HOSTS = ["sams-b5525.web.app", "sams-b5525.firebaseapp.com"]
 
 ALLOWED_HOSTS = [
     "localhost",
@@ -179,3 +179,23 @@ LOGOUT_REDIRECT_URL = "home"
 AUTH_USER_MODEL = "accounts.CustomUser"
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
 CRISPY_TEMPLATE_PACK = "bootstrap5"
+
+# Uploaded files (post images)
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
+if DEBUG:
+    DEFAULT_STORAGE = {"BACKEND": "django.core.files.storage.FileSystemStorage"}
+else:
+    DEFAULT_STORAGE = {
+        "BACKEND": "storages.backends.gcloud.GoogleCloudStorage",
+        "OPTIONS": {
+            "bucket_name": "sams-b5525.firebasestorage.app",
+            "querystring_auth": False, 
+            "file_overwrite": False,
+        },
+    }
+STORAGES = {
+    "default": DEFAULT_STORAGE,
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}

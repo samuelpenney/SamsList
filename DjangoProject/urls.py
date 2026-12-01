@@ -17,7 +17,8 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import include, path
-
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -26,3 +27,5 @@ urlpatterns = [
     path("chat/", include("Chat.urls")),
     path("", include("MainApp.urls")),
 ]
+#adding the image locations to the url payload
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

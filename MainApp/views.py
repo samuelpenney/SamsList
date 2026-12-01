@@ -1,5 +1,5 @@
 from django.views.generic import ListView, DetailView, TemplateView
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
 from .models import Post
@@ -16,20 +16,25 @@ class BlogDetailView(DetailView):
 class BlogCreateView(LoginRequiredMixin, CreateView):
     model = Post
     template_name = "post_new.html"
-    fields = ["title", "zip_code", "body"]
+    fields = ["title", "zip_code", "body", "image"]
     def form_valid(self, form):
         form.instance.author = self.request.user
         return super().form_valid(form)
 
-class BlogUpdateView(UpdateView):
+class BlogUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Post
     template_name = "post_edit.html"
-    fields = ["title", "body", "zip_code"]
+    fields = ["title", "body", "zip_code", "image"]
+    def test_func(self):
+        return self.get_object().author == self.request.user
 
-class BlogDeleteView(DeleteView):
+class BlogDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     model = Post
     template_name = "post_delete.html"
     success_url = reverse_lazy("home")
+
+    def test_func(self):
+        return self.get_object().author == self.request.user
 
 
 
