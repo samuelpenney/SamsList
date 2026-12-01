@@ -6,7 +6,7 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase
 export * from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
-    apiKey: "AIzaSyAl7VaGnC4qFZoQuv_P-dzofvuO7imWX4M",
+    apiKey: JSON.parse(document.getElementById("firebase-api-key").textContent),
     authDomain: "sams-b5525.firebaseapp.com",
     projectId: "sams-b5525",
     storageBucket: "sams-b5525.firebasestorage.app",

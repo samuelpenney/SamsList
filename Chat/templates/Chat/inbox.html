@@ -7,6 +7,7 @@
     <div id="chatList" class="list-group"></div>
 </div>
 
+{{ firebase_api_key|json_script:"firebase-api-key" }}
 <script type="module">
     import { db, signIn, collection, query, where, orderBy, onSnapshot }
         from "{% static 'js/chat-firebase.js' %}";
