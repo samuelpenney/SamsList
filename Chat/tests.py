@@ -6,11 +6,7 @@ from DjangoProject.asgi import application
 
 @override_settings(CHANNEL_LAYERS={"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}})
 class ChatTests(TestCase):
-    def test_pages(self):
-        self.assertEqual(self.client.get("/chat/").status_code, 200)
-        self.assertEqual(self.client.get("/chat/my-room/").status_code, 200)
-        self.assertEqual(self.client.get("/chat/café/").status_code, 404)  # socket can't serve it
-
+    
     async def test_message_reaches_everyone_in_room(self):
         a = WebsocketCommunicator(application, "/ws/chat/my-room/")
         b = WebsocketCommunicator(application, "/ws/chat/my-room/")

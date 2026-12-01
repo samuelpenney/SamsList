@@ -9,6 +9,13 @@
     <p>{{ post.body }}</p>
 </div>
 <div>
+    {% if user.is_authenticated and post.author != user %}
+    <form action="{% url 'chat_start' post.pk %}" method="post">{% csrf_token %}
+        <button type="submit" class="btn btn-success">Message seller</button>
+    </form>
+    {% elif not user.is_authenticated %}
+    <p><a href="{% url 'login' %}">Log in to message the seller</a></p>
+    {% endif %}
     {% if post.author == user %}
     <p><a href="{% url 'post_edit' post.pk %}">+ Edit Listing</a></p>
     <p><a href="{% url 'post_delete' post.pk %}">+ Delete Listing</a></p>

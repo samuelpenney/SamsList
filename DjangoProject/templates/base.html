@@ -21,6 +21,7 @@
             <summary class="hamburger-btn" aria-label="Menu">&#9776;</summary>
             <nav class="custom-dropdown-menu">
               <a href="{% url 'account_edit' %}">My Account</a>
+              <a href="{% url 'chat_inbox' %}">Chats</a>
               <a href="{% url 'password_change' %}">Change Password</a>
               <form action="{% url 'logout' %}" method="post">
                 {% csrf_token %}

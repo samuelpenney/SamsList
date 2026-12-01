@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="container my-4" style="max-width: 700px;">
+    <h1>My Chats</h1>
+    <p id="status">Loading...</p>
+    <div id="chatList" class="list-group"></div>
+</div>
+
+<script type="module">
+    import { db, signIn, collection, query, where, orderBy, onSnapshot }
+        from "{% static 'js/chat-firebase.js' %}";
+
+    const statusEl = document.getElementById("status");
+    const listEl = document.getElementById("chatList");
+
+    try {
+        const myId = await signIn("{{ firebase_token|escapejs }}");
+        const myChats = query(
+            collection(db, "conversations"),
+            where("participants", "array-contains", myId),
+            orderBy("updatedAt", "desc")
+        );
+        onSnapshot(myChats, (snap) => {
+            listEl.replaceChildren();
+            statusEl.textContent = snap.empty
+                ? "No chats yet. Open a listing and click \u201cMessage seller\u201d to start one."
+                : "";
+            snap.forEach((d) => {
+                const c = d.data();
+                const other = c.buyerId === myId ? c.sellerName : c.buyerName;
+                const a = document.createElement("a");
+                a.className = "list-group-item list-group-item-action";
+                a.href = `/chat/${d.id}/`;
+                const title = document.createElement("strong");
+                title.textContent = c.postTitle;
+                const who = document.createElement("div");
+                who.textContent = `with ${other}`;
+                const last = document.createElement("small");
+                last.className = "text-muted";
+                last.textContent = c.lastMessage || "No messages yet";
+                a.append(title, who, last);
+                listEl.appendChild(a);
+            });
+        }, (err) => {
+            console.error(err);
+            statusEl.textContent = "Couldn't load chats.";
+        });
+    } catch (err) {
+        console.error(err);
+        statusEl.textContent = "Couldn't connect to chat.";
+    }
+</script>
+{% endblock content %}
