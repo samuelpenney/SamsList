@@ -8,6 +8,7 @@ class PostAdmin(admin.ModelAdmin):  # new
     "title", 
     "author",
     "zip_code",
+    "price",
     "body", 
 ) 
 admin.site.register(Post, PostAdmin)
