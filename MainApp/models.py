@@ -12,7 +12,7 @@ class Post(models.Model):
     title = models.CharField(max_length=200) 
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
     zip_code = models.CharField(max_length=10)
-    price = models.IntegerField(max_length=10)
+    price = models.IntegerField(default=0)
     body = models.TextField() 
     image = models.ImageField(upload_to="post_images/", blank=True, null=True, validators=[validate_image_size])
     
