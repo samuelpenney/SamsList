@@ -4,7 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from MainApp.models import Post
-from .firebase import create_token, get_conversation, get_or_create_conversation
+from .firebase import chat_id, create_token, get_conversation, get_or_create_conversation
 
 
 @login_required
@@ -27,7 +27,7 @@ def start_chat(request, post_id):
 @login_required
 def chat_room(request, conv_id):
     conv = get_conversation(conv_id)
-    my_id = str(request.user.pk)
+    my_id = chat_id(request.user)
     if conv is None or my_id not in conv["participants"]:
         raise Http404  # not your conversation
     i_am_buyer = conv["buyerId"] == my_id

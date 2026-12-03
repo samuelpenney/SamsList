@@ -51,6 +51,7 @@ DEBUG = os.environ.get("DJANGO_DEBUG", "True") == "True"
 FIREBASE_HOSTS = ["sams-b5525.web.app", "sams-b5525.firebaseapp.com"]
 
 ALLOWED_HOSTS = [
+    "rgonzo22.pythonanywhere.com",
     "localhost",
     "127.0.0.1",
     "[::1]",
@@ -60,6 +61,7 @@ ALLOWED_HOSTS = [
 ]
 
 CSRF_TRUSTED_ORIGINS = [f"https://{host}" for host in FIREBASE_HOSTS]
+CSRF_TRUSTED_ORIGINS.append("https://rgonzo22.pythonanywhere.com")
 
 # Firebase Hosting sits in front of the function as a proxy.
 USE_X_FORWARDED_HOST = True
@@ -203,7 +205,7 @@ CRISPY_TEMPLATE_PACK = "bootstrap5"
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
-if DEBUG:
+if DEBUG or os.environ.get("USE_LOCAL_MEDIA") == "True":
     DEFAULT_STORAGE = {"BACKEND": "django.core.files.storage.FileSystemStorage"}
 else:
     DEFAULT_STORAGE = {

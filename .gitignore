@@ -230,3 +230,6 @@ firebase-debug.*.log
 
 #for images
 media/
+
+firebase-key.json
+*firebase-adminsdk*.json

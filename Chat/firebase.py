@@ -1,7 +1,13 @@
 """Server-side Firebase helpers: sign-in tokens and conversation records."""
 import firebase_admin
 from firebase_admin import auth, firestore
+import os
 
+PREFIX = os.environ.get("CHAT_ID_PREFIX", "")
+
+
+def chat_id(user):
+    return f"{PREFIX}{user.pk}"
 
 def _init():
     try:
@@ -12,7 +18,7 @@ def _init():
 
 def create_token(user):
     _init()
-    token = auth.create_custom_token(str(user.pk))
+    token = auth.create_custom_token(chat_id(user))
     return token.decode("utf-8") if isinstance(token, bytes) else token
 
 
@@ -25,17 +31,17 @@ def get_conversation(conv_id):
 def get_or_create_conversation(post, buyer):
     """One conversation per buyer per post. Returns its id."""
     _init()
-    conv_id = f"{post.pk}_{buyer.pk}"
+    conv_id = f"{PREFIX}{post.pk}_{buyer.pk}"
     ref = firestore.client().collection("conversations").document(conv_id)
     if not ref.get().exists:
         ref.set({
             "postId": post.pk,
             "postTitle": post.title,
-            "sellerId": str(post.author.pk),
+            "sellerId": chat_id(post.author),
             "sellerName": post.author.username,
-            "buyerId": str(buyer.pk),
+            "buyerId": chat_id(buyer),
             "buyerName": buyer.username,
-            "participants": [str(buyer.pk), str(post.author.pk)],
+            "participants": [chat_id(buyer), chat_id(post.author)],
             "lastMessage": "",
             "updatedAt": firestore.SERVER_TIMESTAMP,
         })
