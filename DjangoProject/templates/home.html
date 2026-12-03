@@ -19,7 +19,7 @@
         </div>
         <div class="card-body">
             <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
-            <p class="card-meta"><span>Zip {{ post.zip_code }}</span><span>{{ post.author }}</span></p>
+            <p class="card-meta"><span>{{ post.category }}</span><span>Zip {{ post.zip_code }}</span><span>{{ post.author }}</span></p>
             <p class="card-desc">{{ post.body }}</p>
         </div>
     </li>
