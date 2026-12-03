@@ -46,3 +46,14 @@ def get_or_create_conversation(post, buyer):
             "updatedAt": firestore.SERVER_TIMESTAMP,
         })
     return conv_id
+
+def delete_conversations_for_post(post):
+    db = firestore.client()
+    convs = (
+        db.collection("conversations")
+        .where(filter=firestore.FieldFilter("postId", "==", post.pk))
+        .where(filter=firestore.FieldFilter("sellerId", "==", chat_id(post.author)))
+        .stream()
+    )
+    for conv in convs:
+        db.recursive_delete(conv.reference)

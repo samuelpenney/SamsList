@@ -3,6 +3,8 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.urls import reverse_lazy
 from .models import Post
+import logging
+from Chat.firebase import delete_conversations_for_post
 
 class BlogListView(ListView):
     model = Post
@@ -36,6 +38,12 @@ class BlogDeleteView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
     def test_func(self):
         return self.get_object().author == self.request.user
 
+    def form_valid(self, form):
+        try:
+            delete_conversations_for_post(self.object)
+        except Exception:
+            logging.exception("Could not delete chats for post %s", self.object.pk)
+        return super().form_valid(form)
 
 
 from django.contrib.auth.forms import UserCreationForm
