@@ -35,6 +35,7 @@
 </div>
 <p class="text-center"><a href="{% url 'chat_inbox' %}">← All chats</a></p>
 
+{{ firebase_api_key|json_script:"firebase-api-key" }}
 <script type="module">
     import { db, signIn, collection, doc, query, orderBy, limitToLast,
              onSnapshot, serverTimestamp, writeBatch }
