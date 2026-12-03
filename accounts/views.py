@@ -19,7 +19,7 @@ class SignUpView(CreateView):
 
 class AccountEditView(LoginRequiredMixin, UpdateView):
     model = CustomUser
-    fields = ["username", "email", "zip"]
+    fields = ["first_name", "last_name", "username", "email", "zip"]
     template_name = "accounts/account_edit.html"
     success_url = reverse_lazy("home")
 

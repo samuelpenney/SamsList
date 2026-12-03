@@ -2,7 +2,7 @@
 {% load crispy_forms_tags %}
 {% block title %}My account | SamsList{% endblock title %}
 {% block content %}
-<h1>{{ user.username }}'s account</h1>
+<h1>{{ user.first_name|default:user.username }}'s account</h1>
 <div class="account">
     <section>
         <h2>Your listings</h2>
