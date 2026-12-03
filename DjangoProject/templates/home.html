@@ -1,15 +1,34 @@
 {% extends "base.html" %}
 {% block content %}
-{% for post in posts %}
-<div class="post-entry">
-    <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
-    {% if post.image %}
-    <img src="{{ post.image.url }}" alt="{{ post.title }}" style="max-width: 250px;">
-    {% endif %}
-    <p>Author: {{ post.author }}</p>
-    <p>Zip Code: {{ post.zip_code }}</p>
-    <p>Price: {{ post.price }}</p>
-    <p>Description: {{ post.body }}</p>
+<div class="page-head">
+    <h1>For sale</h1>
+    <p class="muted">{{ posts|length }} listing{{ posts|length|pluralize }}</p>
 </div>
-{% endfor %}
+
+{% if posts %}
+<ul class="listing-grid">
+    {% for post in posts %}
+    <li class="card">
+        <div class="card-photo">
+            {% if post.image %}
+            <img src="{{ post.image.url }}" alt="" loading="lazy">
+            {% else %}
+            <div class="no-photo">No photo</div>
+            {% endif %}
+            <span class="price-tag">${{ post.price }}</span>
+        </div>
+        <div class="card-body">
+            <h2><a href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+            <p class="card-meta"><span>Zip {{ post.zip_code }}</span><span>{{ post.author }}</span></p>
+            <p class="card-desc">{{ post.body }}</p>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="empty">
+    <p>Nothing is listed yet.</p>
+    <p><a href="{% url 'post_new' %}">Post the first listing</a></p>
+</div>
+{% endif %}
 {% endblock content %}

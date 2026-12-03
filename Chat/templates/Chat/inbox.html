@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load static %}
 {% block content %}
-<div class="container my-4" style="max-width: 700px;">
-    <h1>My Chats</h1>
-    <p id="status">Loading...</p>
-    <div id="chatList" class="list-group"></div>
+<div class="narrow">
+    <h1>Chats</h1>
+    <p id="status" class="muted">Loading…</p>
+    <div id="chatList" class="row-list chat-list" hidden></div>
 </div>
 
 {{ firebase_api_key|json_script:"firebase-api-key" }}
@@ -24,6 +24,7 @@
         );
         onSnapshot(myChats, (snap) => {
             listEl.replaceChildren();
+            listEl.hidden = snap.empty;
             statusEl.textContent = snap.empty
                 ? "No chats yet. Open a listing and click \u201cMessage seller\u201d to start one."
                 : "";
@@ -31,16 +32,18 @@
                 const c = d.data();
                 const other = c.buyerId === myId ? c.sellerName : c.buyerName;
                 const a = document.createElement("a");
-                a.className = "list-group-item list-group-item-action";
+                a.className = "row";
                 a.href = `/chat/${d.id}/`;
+                const main = document.createElement("span");
+                main.className = "row-main";
                 const title = document.createElement("strong");
                 title.textContent = c.postTitle;
                 const who = document.createElement("div");
                 who.textContent = `with ${other}`;
                 const last = document.createElement("small");
-                last.className = "text-muted";
                 last.textContent = c.lastMessage || "No messages yet";
-                a.append(title, who, last);
+                main.append(title, who, last);
+                a.append(main);
                 listEl.appendChild(a);
             });
         }, (err) => {
