@@ -18,7 +18,7 @@ class BlogDetailView(DetailView):
 class BlogCreateView(LoginRequiredMixin, CreateView):
     model = Post
     template_name = "post_new.html"
-    fields = ["title", "zip_code", "price", "body", "image"]
+    fields = ["title", "zip_code", "price", "category", "body", "image"]
     def form_valid(self, form):
         form.instance.author = self.request.user
         return super().form_valid(form)
@@ -26,7 +26,7 @@ class BlogCreateView(LoginRequiredMixin, CreateView):
 class BlogUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
     model = Post
     template_name = "post_edit.html"
-    fields = ["title", "body", "price", "zip_code", "image"]
+    fields = ["title", "body", "price", "category", "zip_code", "image"]
     def test_func(self):
         return self.get_object().author == self.request.user
 
