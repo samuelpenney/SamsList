@@ -32,7 +32,8 @@ def validate_image_size(f):
 
 def find_location(zipcode):
     print(zipcode)
-    with open('static/zips/county_zip.csv', mode='r', newline='', encoding='utf-8') as zip_file:
+    # BASE_DIR so it works no matter which folder the server starts in
+    with open(settings.BASE_DIR / 'static/zips/county_zip.csv', mode='r', newline='', encoding='utf-8') as zip_file:
         reader = csv.DictReader(zip_file)
         for row in reader:
             if int(row["ZIP"]) == int(zipcode):

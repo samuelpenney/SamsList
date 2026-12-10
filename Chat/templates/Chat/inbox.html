@@ -6,7 +6,7 @@
     <p id="status" class="muted"></p>
     <div id="chatList" class="row-list chat-list">
         {% for i in "123" %}
-        <div class="row" aria-hidden="true">
+        <div class="list-row" aria-hidden="true">
             <span class="row-main"><span class="skeleton-line"></span><span class="skeleton-line"></span><span class="skeleton-line"></span></span>
         </div>
         {% endfor %}
@@ -39,7 +39,7 @@
                 const c = d.data();
                 const other = c.buyerId === myId ? c.sellerName : c.buyerName;
                 const a = document.createElement("a");
-                a.className = "row";
+                a.className = "list-row";
                 a.href = `/chat/${d.id}/`;
                 const main = document.createElement("span");
                 main.className = "row-main";

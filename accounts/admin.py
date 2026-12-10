@@ -15,10 +15,11 @@ class CustomUserAdmin(UserAdmin):
         "first_name",
         "last_name",
         "zip",
+        "phone",
         "is_staff",
     ]
-    fieldsets = UserAdmin.fieldsets + ((None, {"fields": ("zip",)}),)
-    add_fieldsets = UserAdmin.add_fieldsets + ((None, {"fields": ("first_name", "last_name", "email", "zip")}),)
+    fieldsets = UserAdmin.fieldsets + ((None, {"fields": ("zip", "phone")}),)
+    add_fieldsets = UserAdmin.add_fieldsets + ((None, {"fields": ("first_name", "last_name", "email", "zip", "phone")}),)
 
 
 admin.site.register(CustomUser, CustomUserAdmin)

@@ -22,6 +22,7 @@ class CustomUserCreationForm(UserCreationForm):
             "username",
             "email",
             "zip",
+            "phone",
         )
 
 
@@ -35,6 +36,7 @@ class CustomAdminUserCreationForm(AdminUserCreationForm):
             "username",
             "email",
             "zip",
+            "phone",
         )
 
 
@@ -47,4 +49,5 @@ class CustomUserChangeForm(UserChangeForm):
             "username",
             "email",
             "zip",
+            "phone",
         )

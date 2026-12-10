@@ -514,7 +514,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
   place-items: center;
   min-width: 1.4em;
   height: 1.4em;
-  padding-inline: 0.35em;
+  padding: 0 0.35em;
   border-radius: 999px;
   background: var(--tag);
   color: #fff;
@@ -616,7 +616,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
   box-shadow: var(--shadow-sm);
 }
 .row-list > * + * { border-top: 1px solid var(--line); }
-.row-list .row {
+.row-list .list-row {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -625,7 +625,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
   text-decoration: none;
   transition: background-color var(--ease);
 }
-.row-list a.row:hover { background: var(--sky-wash); }
+.row-list a.list-row:hover { background: var(--sky-wash); }
 .row-main { flex: 1; min-width: 0; }
 .row-main strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row-main small { display: block; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

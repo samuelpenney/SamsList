@@ -65,11 +65,16 @@ class HomeFilterTests(TestCase):
         self.assertEqual(self.titles(), ["Bike", "Desk", "Lamp"])
         self.assertEqual(self.titles(category="Furniture"), ["Desk"])
         self.assertEqual(self.titles(min_price="20", max_price="100"), ["Desk"])
-        self.assertEqual(self.titles(zip="804"), ["Bike", "Desk"])
-        self.assertEqual(self.titles(q="lamp", zip="802"), ["Lamp"])
+        # 80215 is a different zip in the same county (Jefferson, CO) as 80401
+        self.assertEqual(self.titles(zip="80215"), ["Bike", "Desk"])
+        self.assertEqual(self.titles(q="lamp", zip="80202"), ["Lamp"])
 
     def test_bad_price_is_ignored(self):
         self.assertEqual(self.titles(min_price="abc", max_price="-5"), ["Bike", "Desk", "Lamp"])
+
+    def test_bad_zip_is_ignored_and_unknown_zip_matches_nothing(self):
+        self.assertEqual(self.titles(zip="abc"), ["Bike", "Desk", "Lamp"])
+        self.assertEqual(self.titles(zip="00000"), [])
 
     def test_no_match_shows_message(self):
         self.assertContains(self.client.get(reverse("home"), {"q": "nothing"}), "No listings match")

@@ -9,6 +9,8 @@ class SignUpFormTests(TestCase):
         "last_name": "Smith",
         "username": "sam",
         "email": "sam@example.com",
+        "zip": "59801",
+        "phone": "406-555-0123",
         "password1": "a-Strong-pass-123",
         "password2": "a-Strong-pass-123",
     }
@@ -16,6 +18,7 @@ class SignUpFormTests(TestCase):
     def test_saves_names(self):
         user = CustomUserCreationForm(self.data).save()
         self.assertEqual(user.get_full_name(), "Sam Smith")
+        self.assertEqual((user.zip, user.phone), (59801, "406-555-0123"))
 
     def test_names_required(self):
         form = CustomUserCreationForm({**self.data, "first_name": "", "last_name": ""})

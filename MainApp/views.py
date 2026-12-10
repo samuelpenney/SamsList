@@ -29,10 +29,10 @@ class BlogListView(ListView):
             posts = posts.filter(price__gte=int(f["min_price"]))
         if f.get("max_price", "").isdecimal():
             posts = posts.filter(price__lte=int(f["max_price"]))
-        # prefix match, so "804" finds every zip in that area
-        if f.get("zip"):
-            fips = find_location(f.get("zip"))
-            posts = posts.filter(county_fips=fips)
+        # matches every post in the same county; junk like "abc" is ignored, an unknown zip matches nothing
+        if f.get("zip", "").isdecimal():
+            fips = find_location(f["zip"])
+            posts = posts.filter(county_fips=fips) if fips else posts.none()
         """
         if zipcode:
             fips = find_location(zipcode)
