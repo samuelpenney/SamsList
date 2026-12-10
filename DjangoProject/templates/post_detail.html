@@ -2,9 +2,9 @@
 {% block title %}{{ post.title }} | SamsList{% endblock title %}
 {% block content %}
 <article class="listing">
-    <div class="listing-photo">
+    <div class="listing-photo{% if post.image %} skeleton{% endif %}">
         {% if post.image %}
-        <img src="{{ post.image.url }}" alt="{{ post.title }}">
+        <img src="{{ post.image.url }}" alt="{{ post.title }}" onload="this.parentNode.classList.remove('skeleton')" onerror="this.parentNode.classList.remove('skeleton')">
         {% else %}
         <div class="no-photo">No photo</div>
         {% endif %}

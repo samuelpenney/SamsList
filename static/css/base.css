@@ -68,6 +68,16 @@ img { max-width: 100%; height: auto; display: block; }
 
 .muted { color: var(--muted); }
 
+/* hidden on screen, still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ---------- Buttons ---------- */
 
 :where(button, input[type="submit"]),
@@ -398,7 +408,7 @@ label { display: block; margin-bottom: 0.35rem; font-weight: 600; }
 input[type="checkbox"] + label,
 input[type="radio"] + label { display: inline; margin-left: 0.35rem; font-weight: 400; }
 
-input:not([type="checkbox"], [type="radio"], [type="submit"], [type="file"], [type="hidden"]),
+input:not([type="checkbox"], [type="radio"], [type="submit"], [type="file"], [type="hidden"], [type="range"]),
 textarea,
 select {
   display: block;
@@ -412,10 +422,20 @@ select {
   transition: border-color var(--ease), box-shadow var(--ease), background-color var(--ease);
 }
 textarea { min-height: 9rem; resize: vertical; }
+/* native select arrows look different in every browser; draw one chevron instead */
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2356617a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 12px 8px;
+  cursor: pointer;
+}
 input:focus, textarea:focus, select:focus {
   outline: 2px solid transparent; /* keeps a ring in forced-colors mode */
   border-color: var(--tag);
-  background: var(--card);
+  background-color: var(--card);
   box-shadow: 0 0 0 4px rgb(128 199 253 / 0.45);
 }
 
@@ -467,6 +487,116 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 
 .form-foot { margin: 1.25rem 0 0; font-size: 0.95rem; }
 
+/* ---------- Search + filters (home) ---------- */
+
+.search {
+  position: relative; /* anchors the filter dropdown */
+  margin-bottom: 2.25rem;
+  padding: 0.75rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-sm);
+}
+.search > div { margin: 0; } /* undo the generic form > div spacing */
+
+.search-bar { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.search-bar > input { flex: 1 1 220px; min-width: 0; border-radius: 999px; padding-inline: 1.1rem; }
+.search-bar > .btn-quiet { border-color: transparent; }
+
+/* Filters dropdown: <details>, like the account menu */
+.filter-menu summary { list-style: none; user-select: none; }
+.filter-menu summary::-webkit-details-marker { display: none; }
+.filter-menu[open] summary { background: var(--sky-wash); }
+
+.badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4em;
+  height: 1.4em;
+  padding-inline: 0.35em;
+  border-radius: 999px;
+  background: var(--tag);
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.filter-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 5;
+  display: grid;
+  gap: 1.1rem;
+  width: min(360px, 100%);
+  padding: 1.1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-md);
+}
+.filter-panel label,
+.price-head {
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.price-head { display: flex; justify-content: space-between; align-items: baseline; }
+.price-head output { color: var(--ink); font-size: 0.95rem; letter-spacing: 0; text-transform: none; }
+.filter-panel button { width: 100%; }
+
+/* Price slider: two range inputs on one track. The page script sets --lo/--hi. */
+.range { position: relative; height: 20px; --lo: 0%; --hi: 100%; }
+.range::before {
+  content: "";
+  position: absolute;
+  inset: 7px 10px; /* 6px track, inset by half a handle so the fill lines up with the handles */
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--line) var(--lo), var(--tag) var(--lo) var(--hi), var(--line) var(--hi));
+}
+.range input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  box-shadow: none;
+  pointer-events: none; /* only the handles take clicks, so both stay reachable */
+}
+.range input:focus-visible { outline: none; }
+.range input::-webkit-slider-runnable-track { height: 100%; background: none; }
+.range input::-moz-range-track { background: none; }
+.range input::-webkit-slider-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  appearance: none;
+  border: 2px solid var(--tag);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.range input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--tag);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.range input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgb(128 199 253 / 0.6); }
+.range input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgb(128 199 253 / 0.6); }
+
 /* ---------- Account page ---------- */
 
 .account { display: grid; gap: 2rem; align-items: start; }
@@ -486,7 +616,7 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
   box-shadow: var(--shadow-sm);
 }
 .row-list > * + * { border-top: 1px solid var(--line); }
-.row-list a.row {
+.row-list .row {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -561,9 +691,35 @@ input[aria-invalid="true"], textarea[aria-invalid="true"], select[aria-invalid="
 .prose li { margin-bottom: 0.5rem; }
 .prose address { font-style: normal; }
 
+/* ---------- Loading skeletons ---------- */
+
+/* a soft highlight sweeps across the shape until the real content replaces it */
+.skeleton,
+.skeleton-line {
+  background: linear-gradient(90deg, var(--sky-wash) 25%, #f7fbff 37%, var(--sky-wash) 63%) 0 0 / 400% 100%;
+  animation: shimmer 1.4s ease infinite;
+}
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+
+/* the detail photo has no height until the image arrives */
+.listing-photo.skeleton { aspect-ratio: 4 / 3; }
+
+.skeleton-line { display: block; height: 0.8em; margin: 0.45em 0; border-radius: 999px; }
+.skeleton-line:nth-child(1) { width: 45%; height: 1em; }
+.skeleton-line:nth-child(2) { width: 25%; }
+.skeleton-line:nth-child(3) { width: 65%; }
+
+.messages .skeleton { height: 2.6rem; width: 50%; }
+.messages .skeleton:nth-child(2) { align-self: flex-end; width: 35%; }
+.messages .skeleton:nth-child(3) { width: 60%; }
+
 /* ---------- Motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
   .card:hover { transform: none; }
+  .skeleton, .skeleton-line { animation: none; }
 }
