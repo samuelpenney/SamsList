@@ -1,9 +1,9 @@
 from django.views.generic import ListView, DetailView, TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
-from django.db.models import Q
+from django.db.models import Q, F
 from django.urls import reverse_lazy
-from .models import Post
+from .models import Post, find_location
 import logging
 from Chat.firebase import delete_conversations_for_post
 
@@ -16,14 +16,23 @@ class BlogListView(ListView):
         context = super().get_context_data(**kwargs)
         query = self.request.GET.get("q", "").strip()
         posts = Post.objects.all()
+        zipcode = self.request.GET.get("z", "").strip()
 
         if query:
             posts = posts.filter(
                 Q(title__icontains=query) | Q(body__icontains=query)
             )
 
+        if zipcode:
+            fips = find_location(zipcode)
+            posts = posts.filter(
+                county_fips=fips
+            )
+            print(fips)
+
         context["posts"] = posts
         context["query"] = query
+
         return context
     
 class BlogDetailView(DetailView):

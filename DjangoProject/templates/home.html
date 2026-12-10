@@ -4,7 +4,8 @@
     <h1>For sale</h1>
     <p class="muted">{{ posts|length }} listing{{ posts|length|pluralize }}</p>
     <form method="get">
-        <input type="text" name="q" value="{{ query }}">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search Items...">
+        <input type="number" name="z" value="{{ zipcode }}">
         <button type="submit">Search</button>
         <a href="{% url 'home' %}">Clear</a>
     </form>
