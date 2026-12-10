@@ -1,7 +1,7 @@
 from django.views.generic import ListView, DetailView, TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
-from django.db.models import Q, F
+from django.db.models import Q
 from django.urls import reverse_lazy
 from .models import Post, find_location
 import logging
