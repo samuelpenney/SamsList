@@ -1,6 +1,7 @@
 from django.views.generic import ListView, DetailView, TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
+from django.db.models import Q
 from django.urls import reverse_lazy
 from .models import Post
 import logging
@@ -10,6 +11,20 @@ class BlogListView(ListView):
     model = Post
     template_name = "home.html"
     context_object_name = 'posts'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        query = self.request.GET.get("q", "").strip()
+        posts = Post.objects.all()
+
+        if query:
+            posts = posts.filter(
+                Q(title__icontains=query) | Q(body__icontains=query)
+            )
+
+        context["posts"] = posts
+        context["query"] = query
+        return context
     
 class BlogDetailView(DetailView):
     model = Post
