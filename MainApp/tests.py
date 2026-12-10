@@ -45,3 +45,38 @@ class PostCategoryTests(TestCase):
         self.assertRedirects(response, post.get_absolute_url())
         self.assertContains(self.client.get(post.get_absolute_url()), "Furniture")
         self.assertContains(self.client.get(reverse("home")), "Furniture")
+
+
+class HomeFilterTests(TestCase):
+    def setUp(self):
+        user = get_user_model().objects.create_user(username="seller", password="pw")
+        make = lambda title, price, category, zip_code: Post.objects.create(
+            title=title, author=user, price=price, category=category, zip_code=zip_code, body="x"
+        )
+        make("Desk", 40, "Furniture", "80401")
+        make("Lamp", 10, "Household", "80202")
+        make("Bike", 150, "Bikes", "80401")
+
+    def titles(self, **params):
+        response = self.client.get(reverse("home"), params)
+        return sorted(p.title for p in response.context["posts"])
+
+    def test_filters(self):
+        self.assertEqual(self.titles(), ["Bike", "Desk", "Lamp"])
+        self.assertEqual(self.titles(category="Furniture"), ["Desk"])
+        self.assertEqual(self.titles(min_price="20", max_price="100"), ["Desk"])
+        self.assertEqual(self.titles(zip="804"), ["Bike", "Desk"])
+        self.assertEqual(self.titles(q="lamp", zip="802"), ["Lamp"])
+
+    def test_bad_price_is_ignored(self):
+        self.assertEqual(self.titles(min_price="abc", max_price="-5"), ["Bike", "Desk", "Lamp"])
+
+    def test_no_match_shows_message(self):
+        self.assertContains(self.client.get(reverse("home"), {"q": "nothing"}), "No listings match")
+
+    def test_price_slider_spans_listed_prices(self):
+        response = self.client.get(reverse("home"), {"min_price": "20", "category": "Bikes"})
+        self.assertEqual(response.context["price_ceiling"], 150)
+        self.assertEqual((response.context["price_min"], response.context["price_max"]), (20, 150))
+        self.assertEqual(response.context["filter_count"], 2)
+        self.assertContains(response, 'name="min_price" aria-label="Minimum price" min="0" max="150" value="20"')

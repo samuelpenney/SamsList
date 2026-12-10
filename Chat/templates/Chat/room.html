@@ -8,7 +8,11 @@
             <span>Chat with {{ other_name }}</span>
         </div>
         <div id="status" class="chat-status">Connecting…</div>
-        <div class="messages" id="messages"></div>
+        <div class="messages" id="messages">
+            <div class="message skeleton" aria-hidden="true"></div>
+            <div class="message skeleton" aria-hidden="true"></div>
+            <div class="message skeleton" aria-hidden="true"></div>
+        </div>
         <div class="input-area">
             <input type="text" id="messageInput" placeholder="Write a message" aria-label="Message" maxlength="500" />
             <button id="sendButton" aria-label="Send">➤</button>
@@ -29,6 +33,7 @@
     const statusEl = document.getElementById("status");
     const msgs = document.getElementById("messages");
     const input = document.getElementById("messageInput");
+    const clearSkeleton = () => msgs.querySelectorAll(".skeleton").forEach((el) => el.remove());
 
     const convRef = doc(db, "conversations", convId);
     const messagesRef = collection(convRef, "messages");
@@ -73,15 +78,18 @@
         await signIn("{{ firebase_token|escapejs }}");
         onSnapshot(query(messagesRef, orderBy("createdAt"), limitToLast(100)), (snap) => {
             statusEl.textContent = "";
+            clearSkeleton();
             snap.docChanges().forEach((change) => {
                 if (change.type === "added") showMessage(change.doc.data());
             });
         }, (err) => {
             console.error(err);
+            clearSkeleton();
             statusEl.textContent = "Disconnected";
         });
     } catch (err) {
         console.error(err);
+        clearSkeleton();
         statusEl.textContent = "Couldn't connect to chat.";
     }
 

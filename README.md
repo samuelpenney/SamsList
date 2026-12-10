@@ -1,6 +1,9 @@
 # SamsList
 CSCI258 Final Project
-https://sams-b5525.firebaseapp.com/
+https://rgonzo22.pythonanywhere.com/
+
+Pages Site Describing Functionality and Group Contributions:
+https://claudiadunlop.github.io/samslistpages/
 
 ## Potential Peer-to-Peer
 

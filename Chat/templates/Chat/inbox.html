@@ -3,8 +3,15 @@
 {% block content %}
 <div class="narrow">
     <h1>Chats</h1>
-    <p id="status" class="muted">Loading…</p>
-    <div id="chatList" class="row-list chat-list" hidden></div>
+    <p id="status" class="muted"></p>
+    <div id="chatList" class="row-list chat-list">
+        {% for i in "123" %}
+        <div class="row" aria-hidden="true">
+            <span class="row-main"><span class="skeleton-line"></span><span class="skeleton-line"></span><span class="skeleton-line"></span></span>
+        </div>
+        {% endfor %}
+        <span class="visually-hidden">Loading chats…</span>
+    </div>
 </div>
 
 {{ firebase_api_key|json_script:"firebase-api-key" }}
@@ -48,10 +55,12 @@
             });
         }, (err) => {
             console.error(err);
+            listEl.hidden = true;
             statusEl.textContent = "Couldn't load chats.";
         });
     } catch (err) {
         console.error(err);
+        listEl.hidden = true;
         statusEl.textContent = "Couldn't connect to chat.";
     }
 </script>

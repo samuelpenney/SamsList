@@ -2,22 +2,91 @@
 {% block content %}
 <div class="page-head">
     <h1>For sale</h1>
-    <p class="muted">{{ posts|length }} listing{{ posts|length|pluralize }}</p>
-    <form method="get">
-        <input type="text" name="q" value="{{ query }}" placeholder="Search Items...">
-        <input type="number" name="z" value="{{ zipcode }}">
-        <button type="submit">Search</button>
-        <a href="{% url 'home' %}">Clear</a>
-    </form>
+    <p class="muted">{{ posts|length }} listing{{ posts|length|pluralize }}{% if filtering %} found{% endif %}</p>
 </div>
+
+<form class="search" method="get" role="search">
+    <div class="search-bar">
+        <label class="visually-hidden" for="q">Search listings</label>
+        <input type="search" id="q" name="q" value="{{ request.GET.q }}" placeholder="Search listings">
+        <button type="submit">Search</button>
+        <details class="filter-menu">
+            <summary class="btn btn-quiet">
+                Filters{% if filter_count %} <span class="badge">{{ filter_count }}</span>{% endif %}
+                <span aria-hidden="true">&#9662;</span>
+            </summary>
+            <div class="filter-panel">
+                <div>
+                    <label for="category">Category</label>
+                    <select id="category" name="category">
+                        <option value="">All categories</option>
+                        {% for value, label in categories %}
+                        <option value="{{ value }}"{% if value == request.GET.category %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% if price_ceiling %}
+                <div role="group" aria-labelledby="price-label">
+                    <div class="price-head">
+                        <span id="price-label">Price</span>
+                        <output id="price-out">${{ price_min }} – ${{ price_max }}</output>
+                    </div>
+                    <div class="range">
+                        <input type="range" name="min_price" aria-label="Minimum price" min="0" max="{{ price_ceiling }}" value="{{ price_min }}">
+                        <input type="range" name="max_price" aria-label="Maximum price" min="0" max="{{ price_ceiling }}" value="{{ price_max }}">
+                    </div>
+                </div>
+                {% endif %}
+                <div>
+                    <label for="zip">Zip code</label>
+                    <input type="text" id="zip" name="zip" inputmode="numeric" maxlength="10" value="{{ request.GET.zip }}" placeholder="Any">
+                </div>
+                <button type="submit">Apply filters</button>
+            </div>
+        </details>
+        {% if filtering %}<a class="btn btn-quiet" href="{% url 'home' %}">Clear</a>{% endif %}
+    </div>
+</form>
+
+<script>
+    // close the filter dropdown on a click outside it
+    const filterMenu = document.querySelector(".filter-menu");
+    document.addEventListener("click", (e) => { if (!filterMenu.contains(e.target)) filterMenu.open = false; });
+
+    // two range inputs stacked on one track make the min/max price slider
+    const range = document.querySelector(".range");
+    if (range) {
+        const [lo, hi] = range.querySelectorAll("input");
+        const pct = (input) => (input.value / input.max) * 100 + "%";
+        const update = (e) => {
+            // a handle can't pass the other one
+            if (e?.target === lo) lo.value = Math.min(lo.value, hi.value);
+            if (e?.target === hi) hi.value = Math.max(hi.value, lo.value);
+            // when the handles meet, keep the one that can still move on top
+            lo.style.zIndex = +lo.value > lo.max / 2 ? 1 : "";
+            document.getElementById("price-out").textContent = `$${lo.value} – $${hi.value}`;
+            range.style.setProperty("--lo", pct(lo));
+            range.style.setProperty("--hi", pct(hi));
+        };
+        range.addEventListener("input", update);
+        update();
+        // a handle left at its end filters nothing, so keep it out of the URL
+        range.closest("form").addEventListener("submit", () => {
+            lo.disabled = lo.value === lo.min;
+            hi.disabled = hi.value === hi.max;
+        });
+        // the back button can restore the page with the inputs still disabled
+        window.addEventListener("pageshow", () => { lo.disabled = hi.disabled = false; });
+    }
+</script>
 
 {% if posts %}
 <ul class="listing-grid">
     {% for post in posts %}
     <li class="card">
-        <div class="card-photo">
+        <div class="card-photo{% if post.image %} skeleton{% endif %}">
             {% if post.image %}
-            <img src="{{ post.image.url }}" alt="" loading="lazy">
+            <img src="{{ post.image.url }}" alt="" loading="lazy" onload="this.parentNode.classList.remove('skeleton')" onerror="this.parentNode.classList.remove('skeleton')">
             {% else %}
             <div class="no-photo">No photo</div>
             {% endif %}
@@ -33,8 +102,13 @@
 </ul>
 {% else %}
 <div class="empty">
+    {% if filtering %}
+    <p>No listings match your search.</p>
+    <p><a href="{% url 'home' %}">Clear search and filters</a></p>
+    {% else %}
     <p>Nothing is listed yet.</p>
     <p><a href="{% url 'post_new' %}">Post the first listing</a></p>
+    {% endif %}
 </div>
 {% endif %}
 {% endblock content %}
